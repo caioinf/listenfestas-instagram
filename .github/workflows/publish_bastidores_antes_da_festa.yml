@@ -1,0 +1,32 @@
+name: Publish bastidores-antes-da-festa
+on:
+  schedule:
+    - cron: '0 15 3 5 *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Apenas testar sem publicar'
+        required: false
+        default: 'false'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependências
+        run: pip install requests python-dotenv pillow
+
+      - name: Publicar carrossel
+        env:
+          ACCESS_TOKEN: ${{ secrets.ACCESS_TOKEN }}
+          IG_ACCOUNT_ID: ${{ secrets.IG_ACCOUNT_ID }}
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_SECRET: ${{ secrets.APP_SECRET }}
+          IMGBB_KEY: ${{ secrets.IMGBB_KEY }}
+        run: python3 publicar-instagram.py --tema bastidores-antes-da-festa
