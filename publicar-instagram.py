@@ -121,7 +121,9 @@ def publish_carousel(container_id: str) -> str:
                       data={"creation_id": container_id,
                             "access_token": TOKEN},
                       timeout=30)
-    r.raise_for_status()
+    if not r.ok:
+        print(f"  ✗ API error {r.status_code}: {r.text}")
+        r.raise_for_status()
     media_id = r.json()["id"]
     print(f"  ✓ publicado! media_id: {media_id}")
     return media_id
